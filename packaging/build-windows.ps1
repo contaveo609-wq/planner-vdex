@@ -15,10 +15,18 @@ $release = (Resolve-Path 'build\windows\x64\runner\Release').Path
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
 $visualStudio = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
 if (!$visualStudio) { throw 'Visual Studio com ferramentas C++ não encontrado.' }
-$crt = Get-ChildItem (Join-Path $visualStudio 'VC\Redist\MSVC') -Directory |
+$redist = Join-Path $visualStudio 'VC\Redist\MSVC'
+$crt = Get-ChildItem $redist -Directory |
+  Where-Object { $_.Name -match '^\d+(\.\d+){1,3}$' } |
   Sort-Object { [version]$_.Name } -Descending |
-  ForEach-Object { Get-ChildItem (Join-Path $_.FullName 'x64') -Directory -Filter 'Microsoft.VC*.CRT' } |
+  ForEach-Object {
+    Get-ChildItem (Join-Path $_.FullName 'x64') -Directory -Filter 'Microsoft.VC*.CRT' -ErrorAction SilentlyContinue
+  } |
   Select-Object -First 1
+if (!$crt) {
+  $crt = Get-ChildItem $redist -Directory -Recurse -Depth 3 -Filter 'Microsoft.VC*.CRT' |
+    Where-Object { $_.Parent.Name -eq 'x64' } | Select-Object -First 1
+}
 if (!$crt) { throw 'DLLs redistribuíveis do Visual C++ não encontradas.' }
 Copy-Item (Join-Path $crt.FullName '*.dll') $release
 
