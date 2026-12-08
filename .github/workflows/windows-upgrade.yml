@@ -1,0 +1,35 @@
+name: Atualização Windows
+on:
+  workflow_dispatch:
+    inputs:
+      build_run:
+        description: ID da execução que produziu o instalador
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upgrade:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: orbita-windows-x64
+          path: dist
+          run-id: ${{ inputs.build_run }}
+          github-token: ${{ github.token }}
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Atualizar e verificar SQLite
+        shell: pwsh
+        run: ./packaging/smoke-upgrade-windows.ps1
