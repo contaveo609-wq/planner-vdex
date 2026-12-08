@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-apk=$1
+previous=$1
+apk=$2
 package=br.app.orbita.orbita
 activity="$package/.MainActivity"
 
@@ -34,7 +35,7 @@ open_app() {
   adb shell pidof "$package" >/dev/null
 }
 
-adb install "$apk"
+adb install "$previous"
 open_app
 tap_matching_text 'Experimentar com dados de exemplo'
 sleep 3
