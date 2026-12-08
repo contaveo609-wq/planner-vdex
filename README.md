@@ -4,7 +4,7 @@ Planner pessoal em português do Brasil. Flutter para Android e Windows. SQLite 
 
 ## Abrir o app
 
-- No Android ARM64, instale o APK da entrega. Selecione **Experimentar com dados de exemplo** para conhecer o app com dados locais.
+- No Android 7.0 ou superior, instale o APK da entrega. Selecione **Experimentar com dados de exemplo** para conhecer o app com dados locais.
 - Para usar a mesma conta em dois dispositivos, conecte os dois ao mesmo projeto Supabase e entre com o mesmo e-mail. Informe somente a URL HTTPS do projeto e a chave publicável ou `anon`.
 - As preferências opcionais ficam em **Conta e preferências**. Nessa tela você escolhe o fuso, muda o tema, abre o tour e aciona a sincronização.
 - Os dados de exemplo têm armazenamento próprio. Use **Sair ou trocar de conta** para voltar ao login.
@@ -26,10 +26,10 @@ Instale JDK 17 ou 21, Android SDK 36 e NDK 28.2.13676358. Aceite as licenças co
 
 ```sh
 flutter pub get
-flutter build apk --release --target-platform=android-arm64
+flutter build apk --release --build-number=2
 ```
 
-O APK sai em `build/app/outputs/flutter-apk/app-release.apk`. Omita `--target-platform` para gerar um APK universal. O build de teste usa a chave de depuração do Android. Para distribuição, configure a assinatura de produção no Gradle. Para instalar uma atualização sobre a anterior, use a mesma chave, o mesmo ID do pacote e um código de versão maior.
+O APK sai em `build/app/outputs/flutter-apk/app-release.apk`. O APK universal inclui ARM64, ARMv7 e x86-64. O build de teste usa a chave de depuração do Android. Para distribuição, configure a assinatura de produção no Gradle. Para instalar uma atualização sobre a anterior, use a mesma chave, o mesmo ID do pacote e um código de versão maior.
 
 ### Windows
 
