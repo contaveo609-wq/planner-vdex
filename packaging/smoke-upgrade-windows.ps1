@@ -9,9 +9,12 @@ function Run-Installer([string]$Path, [string]$Options) {
 }
 
 # The first release has no predecessor. Package a 0.0.9 installer fixture using the built app.
-Run-Installer $installer "$silent /DIR=$fixture"
+Run-Installer $installer ('{0} /DIR="{1}"' -f $silent, $fixture)
+$payload = Join-Path $env:RUNNER_TEMP 'orbita-payload'
+Copy-Item $fixture $payload -Recurse
+Get-ChildItem -LiteralPath $payload -Filter 'unins*' | Remove-Item
 $inno = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-& $inno '/DAppVersion=0.0.9' "/DReleaseDir=$fixture" "/DOutDir=$env:RUNNER_TEMP" 'packaging\orbita.iss'
+& $inno '/DAppVersion=0.0.9' "/DReleaseDir=$payload" "/DOutDir=$env:RUNNER_TEMP" 'packaging\orbita.iss'
 if ($LASTEXITCODE) { throw 'Não foi possível empacotar a versão anterior de ensaio.' }
 Run-Installer (Join-Path $fixture 'unins000.exe') $silent
 Run-Installer (Join-Path $env:RUNNER_TEMP 'Orbita-0.0.9-Windows-x64.exe') $silent
@@ -31,7 +34,7 @@ Start-Orbita
 $database = Get-ChildItem -LiteralPath $env:APPDATA -Filter orbita.sqlite3 -File -Recurse -ErrorAction SilentlyContinue |
   Select-Object -First 1
 if (!$database) { throw 'O app não criou o SQLite.' }
-python -c "import sqlite3, sys; c=sqlite3.connect(sys.argv[1]); c.execute('INSERT INTO account_snapshot VALUES (?, ?)', ('upgrade-fixture', '{`"cursor`":42}')); c.commit()" $database.FullName
+python -c "import json, sqlite3, sys; c=sqlite3.connect(sys.argv[1]); c.execute('INSERT INTO account_snapshot VALUES (?, ?)', ('upgrade-fixture', json.dumps(dict(cursor=42)))); c.commit()" $database.FullName
 if ($LASTEXITCODE) { throw 'Falha ao criar o registro de teste.' }
 
 Run-Installer $installer $silent
